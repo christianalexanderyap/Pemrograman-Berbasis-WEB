@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Blog Christian Alexander Yap</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="login-container">
+        <section class="login-card">
+            <h2>Masuk ke Blog</h2>
+            <p class="login-hint">Gunakan akun uji coba seperti <code>emilys</code> / <code>emilyspass</code>.</p>
+
+            <form id="form-login">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" placeholder="Username" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" placeholder="Password" required>
+
+                <label class="checkbox-ingat">
+                    <input id="ingat-saya" name="ingatSaya" type="checkbox">
+                    <span>Ingat saya</span>
+                </label>
+
+                <button type="submit">Masuk</button>
+            </form>
+
+            <p id="pesan" role="alert"></p>
+            <p class="login-link-beranda"><a href="index.html">Lanjut melihat sebagai pengunjung</a></p>
+        </section>
+    </main>
+
+    <script src="auth.js"></script>
+    <script>
+        if (sudahLogin()) {
+            location.replace("index.html");
+        }
+
+        const params = new URLSearchParams(location.search);
+        if (params.get("sesi") === "habis") {
+            document.querySelector("#pesan").textContent = "Sesi berakhir, silakan masuk lagi.";
+        }
+
+        document.querySelector("#form-login").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const pesanEl = document.querySelector("#pesan");
+            const tombol = e.target.querySelector("button[type='submit']");
+            const username = e.target.username.value.trim();
+            const password = e.target.password.value;
+            const ingatSaya = e.target.ingatSaya.checked;
+
+            tombol.disabled = true;
+            pesanEl.textContent = "Memproses...";
+
+            try {
+                await login(username, password, ingatSaya);
+                location.href = "index.html";
+            } catch (err) {
+                pesanEl.textContent = err.message;
+                tombol.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
